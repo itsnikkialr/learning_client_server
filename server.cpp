@@ -91,7 +91,7 @@ int main(void) {
             continue;
         }
 
-        break;
+        break; 
     }
 
     freeaddrinfo(servinfo); // all done with this structure
@@ -137,7 +137,17 @@ int main(void) {
         if (!fork()) { // child process returns 0 on success
             // child doesn't need the listener
             close(sockfd);
-            if(send(new_fd, "Hello Client, I am da Server!\nSend me something so I can prove to you I am a reliable TCP connection (>//<) !\nPress enter when you're done.", 141, 0) == -1) {
+
+            // listen for a message
+            char message[MAXDATASIZE];
+            int numbytes;
+            if((numbytes = recv(new_fd, message, MAXDATASIZE-1, 0)) == -1) {
+                perror("server: recv");
+                continue;
+            }
+//"Hello Client, I am da Server (>//<) !\nIs this what you said?
+            // send the message back
+            if(send(new_fd, message, 141, 0) == -1) {
                 perror("send");
             }
             
