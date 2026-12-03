@@ -90,7 +90,14 @@ int main(int argc, char *argv[]) {
     freeaddrinfo(servinfo); // done w this structure since connection got established
 
     // Let's send something to the server !
-    if (send(sockfd, "I am da client >//<", 19, 0) == -1) {
+    std::string input;
+    std::cout << "Psst... I heard the server repeats anything we say back to us.\n";
+    std::cout << "Let's try it out ^^ !\n(Press Enter when you're done)" << std::endl;
+    std::getline(std::cin, input);
+
+    char *input_char = &input[0];   
+
+    if (send(sockfd, input_char, input.length(), 0) == -1) {
         perror("client: send");
         exit(1);
     }
