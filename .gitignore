@@ -1,0 +1,10 @@
+# compiled executables
+client
+server
+
+# macOS debug symbols
+*.dSYM
+*.dSYM.zip
+
+# misc
+.DS_Store
