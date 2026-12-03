@@ -89,6 +89,12 @@ int main(int argc, char *argv[]) {
 
     freeaddrinfo(servinfo); // done w this structure since connection got established
 
+    // Let's send something to the server !
+    if (send(sockfd, "I am da client >//<", 19, 0) == -1) {
+        perror("client: send");
+        exit(1);
+    }
+
     if ((numbytes = recv(sockfd, buf, MAXDATASIZE-1, 0)) == -1) {
         perror("reecv");
         exit(1);

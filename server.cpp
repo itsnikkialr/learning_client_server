@@ -145,7 +145,10 @@ int main(void) {
                 perror("server: recv");
                 continue;
             }
+            message[numbytes] = '\0';
 //"Hello Client, I am da Server (>//<) !\nIs this what you said?
+            // well first print it and see
+            printf("server: Client is saying this:\n%s\n", message);
             // send the message back
             if(send(new_fd, message, 141, 0) == -1) {
                 perror("send");
