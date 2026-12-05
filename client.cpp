@@ -91,24 +91,30 @@ int main(int argc, char *argv[]) {
 
     // Let's send something to the server !
     std::string input;
-    std::cout << "Psst... I heard the server repeats anything we say back to us.\n";
-    std::cout << "Let's try it out ^^ !\n(Press Enter when you're done)" << std::endl;
-    std::getline(std::cin, input);
+    printf("Psst... I heard the server repeats anything we say back to us.\n");
+    printf("Let's try it out ^^ !\n(Press Enter to send a message, Type \"bye\" to quit.)\n");
+    while (std::getline(std::cin, input)) {
+        char *input_char = &input[0];
 
-    char *input_char = &input[0];   
+        if (send(sockfd, input_char, input.length(), 0) == -1) {
+            perror("client: send");
+            exit(1);
+        }
 
-    if (send(sockfd, input_char, input.length(), 0) == -1) {
-        perror("client: send");
-        exit(1);
+        if (input == "Bye" || input == "bye" || input == "quit") {
+            printf("Ending connection to server.\n");
+            break;
+        }
+
+        if ((numbytes = recv(sockfd, buf, MAXDATASIZE-1, 0)) == -1) {
+            perror("reecv");
+            exit(1);
+        }
+
+        buf[numbytes] = '\0';
+        printf("client: received '%s'\n", buf);
+
     }
-
-    if ((numbytes = recv(sockfd, buf, MAXDATASIZE-1, 0)) == -1) {
-        perror("reecv");
-        exit(1);
-    }
-
-    buf[numbytes] = '\0';
-    printf("client: received '%s'\n", buf);
 
     close(sockfd);
 

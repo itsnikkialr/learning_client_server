@@ -14,6 +14,7 @@
 #include <arpa/inet.h>
 #include <sys/wait.h>
 #include <signal.h>
+#include <iostream>
 
 #define PORT "3490" // the port users will be connecting to
 
@@ -138,20 +139,31 @@ int main(void) {
             // child doesn't need the listener
             close(sockfd);
 
-            // listen for a message
-            char message[MAXDATASIZE];
-            int numbytes;
-            if((numbytes = recv(new_fd, message, MAXDATASIZE-1, 0)) == -1) {
-                perror("server: recv");
-                continue;
-            }
-            message[numbytes] = '\0';
-//"Hello Client, I am da Server (>//<) !\nIs this what you said?
-            // well first print it and see
-            printf("server: Client is saying this:\n%s\n", message);
-            // send the message back
-            if(send(new_fd, message, 141, 0) == -1) {
-                perror("send");
+            printf("server: Client is saying this:\n");
+
+            // keep listening for a message until bye
+            while(true) {
+                char message[MAXDATASIZE];
+                int numbytes;
+                if((numbytes = recv(new_fd, message, MAXDATASIZE-1, 0)) == -1) {
+                    perror("server: recv");
+                    break;
+                }
+
+                // if bye, Bye, or quit, end this client-server connection
+                std::string str_mes = std::string(message);
+                if (numbytes == 0) {
+                    printf("Aight this client is done T_T\n");
+                    break;
+                }
+
+                message[numbytes] = '\0';
+                printf("server: %s\n", message);
+
+                // send the message back
+                if(send(new_fd, message, numbytes, 0) == -1) {
+                    perror("send");
+                }
             }
             
             close(new_fd);
